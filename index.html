@@ -84,19 +84,20 @@ $('addHabit').onclick=()=>{let name=prompt('What habit do you want to build?');i
 render();renderV4();renderV5();deadlineAlerts();setInterval(deadlineAlerts,60000);
 
 
-// Routino install flow
+// Routino install flow — keep the action label consistent
 let deferredInstallPrompt=null;
 const installButton=$('installBtn');
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
-if(isStandalone){installButton.textContent='✓ Installed';installButton.disabled=true;}
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.hidden=false;installButton.textContent='＋ Install app';});
-window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.textContent='✓ Installed';installButton.disabled=true;toast('Routino installed');});
+installButton.textContent='＋ Install';
+installButton.disabled=false;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.hidden=false;installButton.textContent='＋ Install';});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.textContent='＋ Install';installButton.disabled=false;toast('Routino installation completed');});
 installButton.addEventListener('click',async()=>{
- if(isStandalone){toast('Routino is already installed');return;}
- if(deferredInstallPrompt){deferredInstallPrompt.prompt();const result=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(result&&result.outcome==='accepted'){installButton.textContent='✓ Installed';installButton.disabled=true;}return;}
+ if(isStandalone){alert('Routino is already running as an installed app. To install from the browser, open this same link in a normal Chrome tab.');return;}
+ if(deferredInstallPrompt){deferredInstallPrompt.prompt();const result=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(result&&result.outcome==='accepted')toast('Routino installation started');return;}
  if(isIOS){alert('Install Routino: tap Share in Safari, then choose “Add to Home Screen”.');return;}
- alert('To install Routino, open this page in Chrome, tap ⋮ (three dots), then choose “Install app” or “Add to Home screen”. If you still do not see it, open Chrome Settings → Site settings → All sites → routino-theta.vercel.app → Clear & reset, then reopen this page.');
+ alert('Chrome has not offered the install prompt yet. Open Routino in Chrome (not inside another app), tap ⋮, then choose “Install app” or “Add to Home screen”.');
 });
 
 // PWA offline support
