@@ -13,6 +13,74 @@
 @media(max-width:1050px){.cards{grid-template-columns:repeat(2,1fr)}.course-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.shell{grid-template-columns:1fr}.sidebar{height:auto;position:sticky;z-index:10;top:0;padding:10px 12px;display:block}.brand{padding:0 5px}.brandmark{width:32px;height:32px}.sidebar .navgroup{display:flex;overflow-x:auto;gap:4px;margin-top:10px}.navlabel,.sidebottom{display:none}.navbtn{width:auto;white-space:nowrap;padding:8px 10px;font-size:10px}.navbtn .ico{width:auto}.main{padding:16px 14px 35px}.topbar{margin-bottom:16px}.welcome{align-items:flex-start;flex-direction:column}.dashboard-grid,.planner-grid{grid-template-columns:1fr}.course-grid{grid-template-columns:1fr 1fr}.connect-grid{grid-template-columns:1fr}.tablehead{display:none}.assignment-list .assignment-row{flex-wrap:wrap}.weekgrid{gap:4px}.daybox{padding:10px 2px}.timer-ring{width:180px;height:180px}.timer-time{font-size:39px}}
 @media(max-width:430px){.cards{gap:8px}.metric{padding:12px}.metric-value{font-size:21px}.course-grid{grid-template-columns:1fr}.datepill{display:none}.mailtools{width:100%}.search{max-width:none}}
+
+/* Responsive layout refinement: prevent page-level horizontal scrolling */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+.shell,.main,.page{min-width:0;max-width:100%}
+.main{width:100%;padding-left:clamp(12px,2.4vw,34px);padding-right:clamp(12px,2.4vw,34px)}
+.cards,.dashboard-grid,.planner-grid,.course-grid,.connect-grid{min-width:0}
+.dashboard-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.planner-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.course-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metric,.panel,.hero-card,.course-card,.connect-card{min-width:0}
+.assignment-row,.mail-row,.study-row,.material-row{min-width:0;flex-wrap:wrap}
+.rowbody{min-width:0;overflow-wrap:anywhere}
+.rowtitle,.rowsub{overflow-wrap:anywhere}
+.tablehead{grid-template-columns:minmax(0,1.6fr) minmax(70px,.7fr) minmax(78px,.7fr) auto;gap:8px}
+.assignment-list{max-width:100%;min-width:0}
+.toolbar>*{min-width:0}
+.search{min-width:0}
+.topbar,.topright{min-width:0;flex-wrap:wrap}
+@media(max-width:1050px){
+ .shell{grid-template-columns:210px minmax(0,1fr)}
+ .dashboard-grid,.planner-grid{grid-template-columns:minmax(0,1fr)}
+ .course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .shell{display:block;width:100%}
+ .sidebar{width:100%;max-width:100%;position:relative;top:auto;padding:10px 12px}
+ .sidebar .navgroup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px;overflow:visible}
+ .navbtn{width:100%;min-width:0;white-space:normal;justify-content:flex-start;padding:9px 7px;font-size:10px;gap:6px}
+ .navbtn .ico{width:16px;flex:0 0 16px}
+ .main{padding:14px 12px 28px}
+ .topbar{align-items:flex-start}
+ .topright{gap:6px}
+ .welcome{gap:12px}
+ .welcome h1{font-size:clamp(23px,6vw,30px);overflow-wrap:anywhere}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .dashboard-grid,.planner-grid,.connect-grid{grid-template-columns:minmax(0,1fr)}
+ .course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tablehead{display:none}
+ .assignment-list .assignment-row{padding:11px;gap:8px}
+ .assignment-list .assignment-row .rowbody{flex-basis:calc(100% - 46px)}
+ .weekgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .timer-ring{width:min(180px,58vw);height:min(180px,58vw)}
+ .hero-card{padding:15px}
+ .hero-art{font-size:30px}
+ .panel{padding:14px}
+ .toolbar{align-items:stretch}
+ .filters{max-width:100%}
+}
+@media(max-width:430px){
+ .main{padding-left:10px;padding-right:10px}
+ .sidebar .navgroup{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .navbtn{font-size:10px}
+ .course-grid{grid-template-columns:minmax(0,1fr)}
+ .metric{padding:11px}
+ .metric-value{font-size:20px}
+ .metric-foot{font-size:9px}
+ .datepill{display:none}
+ .topright{margin-left:auto}
+ .hero-card{align-items:flex-start}
+ .hero-art{display:none}
+ .timer-card{padding:16px}
+ .timer-time{font-size:36px}
+ .timer-actions{flex-wrap:wrap}
+ .inputrow{flex-wrap:wrap}
+ .inputrow button{width:100%}
+ .filters .filter{padding:7px 9px;font-size:9px}
+}
+
 </style></head><body>
 <div class="shell"><aside class="sidebar">
  <div class="brand"><div class="brandmark">S.</div><div>StudyFlow<small>YOUR STUDY COMMAND CENTER</small></div></div>
