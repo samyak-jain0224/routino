@@ -83,7 +83,7 @@ async function api(url,token){let r=await fetch(url,{headers:{Authorization:'Bea
 async function listAll(url,token,key){let out=[],next='';do{let u=new URL(url);u.searchParams.set('pageSize','100');if(next)u.searchParams.set('pageToken',next);let d=await api(u.toString(),token);out.push(...(d[key]||[]));next=d.nextPageToken||''}while(next);return out}
 function courseWorkUrl(courseId,workId){return 'https://classroom.google.com/c/'+encodeURIComponent(courseId)+'/a/'+encodeURIComponent(workId)}
 function dueDate(a){if(!a.dueDate)return null;let hasTime=!!a.dueTime;return new Date(a.dueDate.year,a.dueDate.month-1,a.dueDate.day,hasTime?(a.dueTime.hours||0):23,hasTime?(a.dueTime.minutes||0):59,hasTime?(a.dueTime.seconds||0):59)}
-function statusOf(a){let s=a.submissionState;if(s==='TURNED_IN')return 'submitted';if(s==='RETURNED')return 'returned';if(s==='RECLAIMED_BY_STUDENT'||s==='CREATED')return 'pending';return 'unknown'}
+function statusOf(a){let s=a.submissionState;if(s==='TURNED_IN')return 'submitted';if(s==='RETURNED')return 'returned';if(s==='NEW'||s==='RECLAIMED_BY_STUDENT'||s==='CREATED')return 'pending';return 'unknown'}
 function computedStatus(a){let s=statusOf(a);if(s==='pending'&&dueDate(a)&&dueDate(a)<new Date())return 'overdue';return s}
 function friendlyStatus(s){return ({submitted:'Submitted',returned:'Returned',pending:'Pending',overdue:'Overdue',unknown:'Status unavailable'})[s]||'Status unavailable'}
 function prettyDate(d){return d?d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'No due date'}
