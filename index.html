@@ -17,7 +17,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1240px;mar
 @media(max-width:850px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.app{padding:19px 15px 40px}.top{margin-bottom:25px}.welcome{align-items:start;gap:10px;flex-direction:column}.stats{gap:9px}.stat{padding:14px}.statval{font-size:23px}.panel{padding:16px}.habitgrid{grid-template-columns:repeat(2,1fr)}.event{grid-template-columns:49px 13px 1fr auto;gap:7px}}
 .feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.goal-row{display:flex;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.goal-row input{accent-color:var(--green)}.goal-row span{flex:1;font-size:13px}.goal-row.done span{text-decoration:line-through;color:var(--muted)}.analytics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.analytic{background:var(--bg);border-radius:12px;padding:12px}.analytic b{font:800 20px Manrope;display:block}.analytic small{font-size:10px;color:var(--muted)}.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calday{min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:7px 3px;font-size:11px;text-align:center}.calday.today{border-color:var(--green);background:var(--soft);font-weight:800}.calday.has-task:after{content:'•';display:block;color:var(--green);font-size:17px;line-height:10px}.calendar-head{display:flex;align-items:center;gap:8px}.calendar-head strong{font:700 13px Manrope;min-width:110px;text-align:center}@media(max-width:650px){.feature-grid{grid-template-columns:1fr}}.v5grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.v5item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.v5pill{font-size:10px;border-radius:20px;padding:4px 8px;background:var(--soft);color:var(--green);white-space:nowrap}.quote{font:600 14px Manrope;line-height:1.6}.quickbar{display:flex;gap:8px;flex-wrap:wrap}.quickbar button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 11px;font-size:11px}.taskmeta{font-size:10px;color:var(--muted);margin-top:4px}.taskmeta span{margin-right:8px}.addrow{flex-wrap:wrap}@media(max-width:650px){.v5grid{grid-template-columns:1fr}.topright{gap:5px;flex-wrap:wrap;justify-content:flex-end}.date{display:none}}</style></head>
 <body><main class="app">
-<header class="top"><div class="brand"><div class="logo">r.</div> routino</div><div class="topright"><span class="date" id="todayLabel"></span><button class="iconbtn" id="installBtn" title="Install Routino">＋ Install</button><button class="iconbtn" id="exportBtn" title="Backup data">↓ Backup</button><button class="iconbtn" id="importBtn" title="Restore backup">↑ Restore</button><input type="file" id="importFile" accept="application/json" hidden><button class="iconbtn" id="themeBtn" aria-label="Toggle theme">☾</button></div></header>
+<header class="top"><div class="brand"><div class="logo">r.</div> routino</div><div class="topright"><span class="date" id="todayLabel"></span><button class="iconbtn" id="installBtn" title="Install Routino" hidden>＋ Install</button><button class="iconbtn" id="exportBtn" title="Backup data">↓ Backup</button><button class="iconbtn" id="importBtn" title="Restore backup">↑ Restore</button><input type="file" id="importFile" accept="application/json" hidden><button class="iconbtn" id="themeBtn" aria-label="Toggle theme">☾</button></div></header>
 <section class="welcome"><div><div class="eyebrow">YOUR PERSONAL DAY PLANNER</div><h1>Make today count<span style="color:var(--green)">.</span></h1><p>A little progress each day adds up to big results.</p></div><button class="primary" id="focusBtn">✦ &nbsp; Start focus</button></section>
 <section class="stats">
 <div class="stat"><div class="statlabel">Tasks completed</div><div class="statval" id="taskStat">0/0</div><div class="statnote">Keep the momentum going</div></div>
@@ -84,18 +84,36 @@ $('addHabit').onclick=()=>{let name=prompt('What habit do you want to build?');i
 render();renderV4();renderV5();deadlineAlerts();setInterval(deadlineAlerts,60000);
 
 
-// Routino install flow — keep the action label consistent
+// Routino install flow — hide the install action once the app is installed
 let deferredInstallPrompt=null;
 const installButton=$('installBtn');
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 installButton.textContent='＋ Install';
 installButton.disabled=false;
-window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.hidden=false;installButton.textContent='＋ Install';});
-window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.textContent='＋ Install';installButton.disabled=false;toast('Routino installation completed');});
+installButton.hidden=isStandalone;
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ if(!isStandalone) installButton.hidden=false;
+});
+window.addEventListener('appinstalled',()=>{
+ deferredInstallPrompt=null;
+ installButton.hidden=true;
+ toast('Routino installed — install button removed');
+});
 installButton.addEventListener('click',async()=>{
- if(isStandalone){alert('Routino is already running as an installed app. To install from the browser, open this same link in a normal Chrome tab.');return;}
- if(deferredInstallPrompt){deferredInstallPrompt.prompt();const result=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(result&&result.outcome==='accepted')toast('Routino installation started');return;}
+ if(isStandalone){installButton.hidden=true;return;}
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const result=await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;
+  if(result&&result.outcome==='accepted'){
+   installButton.hidden=true;
+   toast('Routino installed');
+  }
+  return;
+ }
  if(isIOS){alert('Install Routino: tap Share in Safari, then choose “Add to Home Screen”.');return;}
  alert('Chrome has not offered the install prompt yet. Open Routino in Chrome (not inside another app), tap ⋮, then choose “Install app” or “Add to Home screen”.');
 });
