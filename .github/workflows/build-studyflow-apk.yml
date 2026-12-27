@@ -55,7 +55,8 @@ jobs:
           cat > native-google-login-entry.js <<'JS'
           export { SocialLogin } from '@capgo/capacitor-social-login';
           JS
-          npx esbuild native-google-login-entry.js --bundle --format=esm --platform=browser --target=es2020 --outfile=www/native-google-login.js
+          npx esbuild native-google-login-entry.js --bundle --format=esm --platform=browser --target=es2020 --outfile=native-google-login.js
+          cp native-google-login.js www/native-google-login.js
           npx cap add android
           npx cap sync android
 
