@@ -157,7 +157,7 @@ async function getToken(scope,prompt='consent'){
    if(!window.__studyFlowNativeLoginReady){
     window.__studyFlowNativeLoginReady=(async()=>{
      stage('Downloading Google sign-in module…');
-     const mod=await import('https://esm.sh/@capgo/capacitor-social-login@7?bundle');
+     const mod=await import('./native-google-login.js');
      if(!mod?.SocialLogin)throw new Error('Google sign-in module loaded but SocialLogin export is missing.');
      stage('Preparing Google account picker…');
      await mod.SocialLogin.initialize({google:{webClientId:state.clientId,mode:'online'}});
