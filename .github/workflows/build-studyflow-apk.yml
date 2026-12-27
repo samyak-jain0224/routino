@@ -31,6 +31,8 @@ jobs:
       - name: Install Capacitor and generate Android project
         working-directory: studyflow
         run: |
+          mkdir -p www
+          printf '<!doctype html><title>StudyFlow</title>' > www/index.html
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7
           npm install --save-dev @capacitor/cli@7
