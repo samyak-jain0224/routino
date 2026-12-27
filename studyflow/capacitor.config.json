@@ -1,0 +1,10 @@
+{
+  "appId": "com.studyflow.app",
+  "appName": "StudyFlow",
+  "webDir": "www",
+  "server": {
+    "url": "https://studyflow-one-sand.vercel.app",
+    "cleartext": false,
+    "androidScheme": "https"
+  }
+}
