@@ -45,10 +45,51 @@ jobs:
           mkdir -p www
           printf '<!doctype html><title>StudyFlow</title>' > www/index.html
           npm init -y
-          npm install @capacitor/core@7 @capacitor/android@7
+          npm install @capacitor/core@7 @capacitor/android@7 @capgo/capacitor-social-login@7
           npm install --save-dev @capacitor/cli@7
           npx cap add android
           npx cap sync android
+
+      - name: Configure native Google Sign-In activity
+        working-directory: studyflow/android
+        run: |
+          mkdir -p app/src/main/java/com/studyflow/app
+          cat > app/src/main/java/com/studyflow/app/MainActivity.java <<'JAVA'
+          package com.studyflow.app;
+
+          import android.content.Intent;
+          import android.util.Log;
+          import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginHandle;
+          import ee.forgr.capacitor.social.login.GoogleProvider;
+          import ee.forgr.capacitor.social.login.ModifiedMainActivityForSocialLoginPlugin;
+          import ee.forgr.capacitor.social.login.SocialLoginPlugin;
+
+          public class MainActivity extends BridgeActivity implements ModifiedMainActivityForSocialLoginPlugin {
+              @Override
+              public void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  super.onActivityResult(requestCode, resultCode, data);
+                  if (requestCode >= GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MIN
+                      && requestCode < GoogleProvider.REQUEST_AUTHORIZE_GOOGLE_MAX) {
+                      PluginHandle handle = getBridge().getPlugin("SocialLogin");
+                      if (handle == null) {
+                          Log.i("Google Activity Result", "SocialLogin plugin handle is null");
+                          return;
+                      }
+                      Plugin plugin = handle.getInstance();
+                      if (!(plugin instanceof SocialLoginPlugin)) {
+                          Log.i("Google Activity Result", "SocialLogin plugin instance mismatch");
+                          return;
+                      }
+                      ((SocialLoginPlugin) plugin).handleGoogleLoginIntent(requestCode, data);
+                  }
+              }
+
+              @Override
+              public void IHaveModifiedTheMainActivityForTheUseWithSocialLoginPlugin() {}
+          }
+          JAVA
 
       - name: Configure permanent Android signing
         working-directory: studyflow/android
