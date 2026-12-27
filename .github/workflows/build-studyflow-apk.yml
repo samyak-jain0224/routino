@@ -60,6 +60,18 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Publish native Google sign-in bundle for hosted app
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add studyflow/native-google-login.js
+          if git diff --cached --quiet; then
+            echo "Native Google sign-in bundle is already up to date."
+          else
+            git commit -m "Publish bundled native Google sign-in module"
+            git push
+          fi
+
       - name: Align Android build tools for Google Sign-In
         working-directory: studyflow/android
         run: |
