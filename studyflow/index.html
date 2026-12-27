@@ -158,7 +158,7 @@ async function getToken(scope,prompt='consent'){
     window.__studyFlowNativeLoginReady=(async()=>{
      const {SocialLogin}=await import('https://esm.sh/@capgo/capacitor-social-login@7');
      stage('Preparing Google account picker…');
-     await SocialLogin.initialize({google:{webClientId:state.clientId,mode:'online',skipAuthOnlyAuthorizationAfterSignIn:true}});
+     await SocialLogin.initialize({google:{webClientId:state.clientId,mode:'online'}});
      return SocialLogin;
     })();
    }
