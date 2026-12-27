@@ -62,7 +62,7 @@ jobs:
           p = Path("native-google-login.js")
           s = p.read_text()
           old = 'Capacitor = /* @__PURE__ */ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});'
-          new = 'Capacitor = globalThis.Capacitor;'
+          new = 'Capacitor = createCapacitor(globalThis);'
           if old not in s:
               raise SystemExit("Could not find bundled Capacitor global initialization to patch")
           s = s.replace(old, new, 1)
