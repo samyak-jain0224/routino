@@ -151,19 +151,25 @@ async function getToken(scope,prompt='consent'){
  if(!state.clientId)throw new Error('Add your Google OAuth Client ID in Settings first.');
  const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
  if(native){
+  const stage=(message)=>{const el=$('classState');if(el)el.textContent=message;const mail=$('mailState');if(mail&&message.includes('Google'))mail.textContent=message};
   try{
-   window.__studyFlowNativeLoginReady=window.__studyFlowNativeLoginReady||((async()=>{
-    const {SocialLogin}=await import('https://esm.sh/@capgo/capacitor-social-login@7');
-    await SocialLogin.initialize({google:{webClientId:state.clientId,mode:'online'}});
-    return SocialLogin;
-   })());
-   const SocialLogin=await window.__studyFlowNativeLoginReady;
+   stage('Loading secure Google sign-in…');
+   if(!window.__studyFlowNativeLoginReady){
+    window.__studyFlowNativeLoginReady=(async()=>{
+     const {SocialLogin}=await import('https://esm.sh/@capgo/capacitor-social-login@7');
+     stage('Preparing Google account picker…');
+     await SocialLogin.initialize({google:{webClientId:state.clientId,mode:'online',skipAuthOnlyAuthorizationAfterSignIn:true}});
+     return SocialLogin;
+    })();
+   }
+   const SocialLogin=await Promise.race([window.__studyFlowNativeLoginReady,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Google sign-in plugin did not initialize. Please update the StudyFlow app.')),12000))]);
    const scopes=String(scope).trim().split(/\s+/).filter(Boolean);
-   const response=await SocialLogin.login({provider:'google',options:{scopes}});
-   const token=response?.result?.accessToken||response?.result?.access_token;
-   if(!token)throw new Error('Google login completed but no API access token was returned. Please retry.');
+   stage('Waiting for Google account selection…');
+   const response=await Promise.race([SocialLogin.login({provider:'google',options:{scopes}}),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Google sign-in did not open. Check that Google Play Services is enabled and try again.')),25000))]);
+   const token=response?.result?.accessToken?.token||response?.result?.accessToken||response?.result?.access_token;
+   if(!token)throw new Error('Google returned no API access token. Please retry.');
    return token;
-  }catch(e){console.error('Native Google sign-in failed',e);throw new Error(e?.message||'Native Google sign-in failed.')}
+  }catch(e){window.__studyFlowNativeLoginReady=null;console.error('Native Google sign-in failed',e);throw new Error(e?.message||'Native Google sign-in failed.')}
  }
  return new Promise(async(resolve,reject)=>{try{await needGIS();let client=google.accounts.oauth2.initTokenClient({client_id:state.clientId,scope:scope,include_granted_scopes:true,callback:r=>{if(r.error){reject(new Error(r.error_description||r.error));return}resolve(r.access_token)},error_callback:e=>reject(new Error(e.message||'Google sign-in failed.'))});client.requestAccessToken(prompt?{prompt}:{ });}catch(e){reject(e)}})
 }
