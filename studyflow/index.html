@@ -199,8 +199,12 @@ renderDashboard();renderAssignments();renderClasses();renderMail();updateTimer()
 // Restore previously granted Google access after reload when Google can do so without another consent prompt.
 (async()=>{const wantClass=localStorage.getItem('studyflow-classroom-connected')==='1',wantMail=localStorage.getItem('studyflow-gmail-connected')==='1';if(!wantClass&&!wantMail)return;try{await needGIS();if(wantClass){$('classState').textContent='Restoring connection…';await connectClassroom(true)}if(wantMail){$('mailState').textContent='Restoring connection…';await connectGmail(true)}}catch(e){console.warn('Google session needs reconnect',e);if(wantClass)$('classState').textContent='Reconnect required';if(wantMail)$('mailState').textContent='Reconnect required'}})();
 
-// Download the native Android APK (published as a public GitHub release asset).
-$('installApp').onclick=()=>{window.location.href='https://github.com/samyak-jain0224/routino/releases/latest/download/app-debug.apk'};
+// Hide the APK download control inside the installed native Android app.
+// Keep it visible on the normal website so visitors can download the APK.
+const installButton=$('installApp');
+const runningAsNativeApp=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+if(runningAsNativeApp){installButton.classList.add('hidden')}
+else{installButton.onclick=()=>{window.location.href='https://github.com/samyak-jain0224/routino/releases/latest/download/app-debug.apk'}}
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
