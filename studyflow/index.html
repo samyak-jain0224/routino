@@ -156,13 +156,15 @@ async function getToken(scope,prompt='consent'){
    stage('Loading secure Google sign-in…');
    if(!window.__studyFlowNativeLoginReady){
     window.__studyFlowNativeLoginReady=(async()=>{
-     const {SocialLogin}=await import('https://esm.sh/@capgo/capacitor-social-login@7');
+     stage('Downloading Google sign-in module…');
+     const mod=await import('https://esm.sh/@capgo/capacitor-social-login@7?bundle');
+     if(!mod?.SocialLogin)throw new Error('Google sign-in module loaded but SocialLogin export is missing.');
      stage('Preparing Google account picker…');
-     await SocialLogin.initialize({google:{webClientId:state.clientId,mode:'online'}});
-     return SocialLogin;
+     await mod.SocialLogin.initialize({google:{webClientId:state.clientId,mode:'online'}});
+     return mod.SocialLogin;
     })();
    }
-   const SocialLogin=await Promise.race([window.__studyFlowNativeLoginReady,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Google sign-in plugin did not initialize. Please update the StudyFlow app.')),12000))]);
+   const SocialLogin=await Promise.race([window.__studyFlowNativeLoginReady,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Google sign-in setup timed out while loading or initializing the native plugin.')),30000))]);
    const scopes=String(scope).trim().split(/\s+/).filter(Boolean);
    stage('Waiting for Google account selection…');
    const response=await Promise.race([SocialLogin.login({provider:'google',options:{scopes}}),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Google sign-in did not open. Check that Google Play Services is enabled and try again.')),25000))]);
