@@ -152,8 +152,12 @@ async function getToken(scope,prompt='consent'){
  const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
  if(native){
   try{
-   const {SocialLogin}=await import('https://esm.sh/@capgo/capacitor-social-login@7?external=@capacitor/core');
-   await SocialLogin.initialize({google:{webClientId:state.clientId,mode:'online',skipAuthOnlyAuthorizationAfterSignIn:true}});
+   window.__studyFlowNativeLoginReady=window.__studyFlowNativeLoginReady||((async()=>{
+    const {SocialLogin}=await import('https://esm.sh/@capgo/capacitor-social-login@7?external=@capacitor/core');
+    await SocialLogin.initialize({google:{webClientId:state.clientId,mode:'online',skipAuthOnlyAuthorizationAfterSignIn:true}});
+    return SocialLogin;
+   })());
+   const SocialLogin=await window.__studyFlowNativeLoginReady;
    const scopes=String(scope).split(/\\s+/).filter(Boolean);
    const response=await SocialLogin.login({provider:'google',options:{scopes}});
    const token=response?.result?.accessToken||response?.result?.access_token;
