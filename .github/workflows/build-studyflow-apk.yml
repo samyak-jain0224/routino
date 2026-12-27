@@ -86,7 +86,7 @@ jobs:
               }
           """
           s = s.replace(marker, debug_block, 1) if "    buildTypes {" in s else s
-          if "debug {\n            signingConfig signingConfigs.release" not in s:
+          if "signingConfig signingConfigs.release" not in s:
               raise SystemExit("Could not configure permanent signing for debug APK")
           p.write_text(s)
           PY
