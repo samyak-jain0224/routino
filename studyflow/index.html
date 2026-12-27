@@ -147,7 +147,22 @@ $('clientId').value=state.clientId;
 $('saveClient').onclick=()=>{let v=$('clientId').value.trim();if(!v||!v.includes('.apps.googleusercontent.com')){toast('Please enter a valid Google Web Client ID');return}state.clientId=v;localStorage.setItem('studyflow-client-id',v);toast('Client ID saved in this browser')};
 $('clearClient').onclick=()=>{$('clientId').value='';state.clientId='';localStorage.removeItem('studyflow-client-id');toast('Client ID cleared')};
 function needGIS(){return new Promise((resolve,reject)=>{let tries=0;const check=()=>{if(window.google?.accounts?.oauth2){resolve();return}if(++tries>40){reject(new Error('Google sign-in could not load. Check your internet connection and refresh.'));return}setTimeout(check,150)};check()})}
-function getToken(scope,prompt='consent'){return new Promise(async(resolve,reject)=>{try{if(!state.clientId)throw new Error('Add your Google OAuth Client ID in Settings first.');await needGIS();let client=google.accounts.oauth2.initTokenClient({client_id:state.clientId,scope:scope,include_granted_scopes:true,callback:r=>{if(r.error){reject(new Error(r.error_description||r.error));return}resolve(r.access_token)},error_callback:e=>reject(new Error(e.message||'Google sign-in failed.'))});client.requestAccessToken(prompt?{prompt}:{ });}catch(e){reject(e)}})}
+async function getToken(scope,prompt='consent'){
+ if(!state.clientId)throw new Error('Add your Google OAuth Client ID in Settings first.');
+ const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());
+ if(native){
+  try{
+   const {SocialLogin}=await import('https://esm.sh/@capgo/capacitor-social-login@7?external=@capacitor/core');
+   await SocialLogin.initialize({google:{webClientId:state.clientId,mode:'online',skipAuthOnlyAuthorizationAfterSignIn:true}});
+   const scopes=String(scope).split(/\\s+/).filter(Boolean);
+   const response=await SocialLogin.login({provider:'google',options:{scopes}});
+   const token=response?.result?.accessToken||response?.result?.access_token;
+   if(!token)throw new Error('Google login completed but no API access token was returned. Please retry.');
+   return token;
+  }catch(e){console.error('Native Google sign-in failed',e);throw new Error(e?.message||'Native Google sign-in failed.')}
+ }
+ return new Promise(async(resolve,reject)=>{try{await needGIS();let client=google.accounts.oauth2.initTokenClient({client_id:state.clientId,scope:scope,include_granted_scopes:true,callback:r=>{if(r.error){reject(new Error(r.error_description||r.error));return}resolve(r.access_token)},error_callback:e=>reject(new Error(e.message||'Google sign-in failed.'))});client.requestAccessToken(prompt?{prompt}:{ });}catch(e){reject(e)}})
+}
 async function api(url,token){let r=await fetch(url,{headers:{Authorization:'Bearer '+token}});let data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error?.message||('Google API error '+r.status));return data}
 async function listAll(url,token,key){let out=[],next='';do{let u=new URL(url);u.searchParams.set('pageSize','100');if(next)u.searchParams.set('pageToken',next);let d=await api(u.toString(),token);out.push(...(d[key]||[]));next=d.nextPageToken||''}while(next);return out}
 function courseWorkUrl(courseId,workId){return 'https://classroom.google.com/c/'+encodeURIComponent(courseId)+'/a/'+encodeURIComponent(workId)}
