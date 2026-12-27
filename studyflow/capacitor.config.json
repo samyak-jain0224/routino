@@ -3,7 +3,7 @@
   "appName": "StudyFlow",
   "webDir": "www",
   "server": {
-    "url": "https://studyflow-one-sand.vercel.app",
+    "url": "https://studyflow-jainsamyak0224-6790.vercel.app",
     "cleartext": false,
     "androidScheme": "https"
   }
