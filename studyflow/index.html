@@ -89,7 +89,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  </div><div class="navgroup"><div class="navlabel">Personal</div><button class="navbtn" data-page="settings"><span class="ico">⚙</span>Connections & settings</button></div>
  <div class="sidebottom"><b id="sideConnect">Google not connected</b><br>Connect Classroom to bring your academic life together.</div>
 </aside><main class="main">
- <div class="topbar"><div class="crumb">Workspace / <b id="crumbName">Overview</b></div><div class="topright"><span class="datepill" id="todayDate"></span><button class="install-app" id="installApp">↓ Install app</button><button class="iconbtn" id="syncAll">↻ Sync</button><div class="avatar">SF</div></div></div>
+ <div class="topbar"><div class="crumb">Workspace / <b id="crumbName">Overview</b></div><div class="topright"><span class="datepill" id="todayDate"></span><button class="install-app" id="installApp">↓ Download Android app</button><button class="iconbtn" id="syncAll">↻ Sync</button><div class="avatar">SF</div></div></div>
  <section class="page active" id="page-dashboard">
   <div class="welcome"><div><div class="eyebrow">YOUR ACADEMIC LIFE, ORGANIZED</div><h1 id="greeting">Let's make today count.</h1><p>Your assignments, study goals and class updates — all in one calm space.</p></div><button class="primary" data-goto="planner">＋ Plan my study day</button></div>
   <div class="hero-card"><div><div class="eyebrow">STUDYFLOW DAILY BRIEF</div><h3 id="briefTitle">Your next chapter starts here.</h3><p id="briefText">Connect your Google Classroom to see upcoming work and what needs attention.</p></div><div class="hero-art">📚</div></div>
@@ -199,11 +199,8 @@ renderDashboard();renderAssignments();renderClasses();renderMail();updateTimer()
 // Restore previously granted Google access after reload when Google can do so without another consent prompt.
 (async()=>{const wantClass=localStorage.getItem('studyflow-classroom-connected')==='1',wantMail=localStorage.getItem('studyflow-gmail-connected')==='1';if(!wantClass&&!wantMail)return;try{await needGIS();if(wantClass){$('classState').textContent='Restoring connection…';await connectClassroom(true)}if(wantMail){$('mailState').textContent='Restoring connection…';await connectGmail(true)}}catch(e){console.warn('Google session needs reconnect',e);if(wantClass)$('classState').textContent='Reconnect required';if(wantMail)$('mailState').textContent='Reconnect required'}})();
 
-// Install StudyFlow as a desktop/mobile app when the browser supports the PWA prompt.
-let studyFlowInstallPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();studyFlowInstallPrompt=e;const b=$('installApp');if(b){b.textContent='↓ Install app';b.disabled=false}});
-window.addEventListener('appinstalled',()=>{studyFlowInstallPrompt=null;const b=$('installApp');if(b){b.textContent='✓ Installed';b.disabled=true}toast('StudyFlow installed successfully')});
-$('installApp').onclick=async()=>{if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone){toast('StudyFlow is already installed');return}if(studyFlowInstallPrompt){studyFlowInstallPrompt.prompt();const choice=await studyFlowInstallPrompt.userChoice;studyFlowInstallPrompt=null;if(choice?.outcome==='accepted'){ $('installApp').textContent='✓ Installed';$('installApp').disabled=true }return}if(/iphone|ipad|ipod/i.test(navigator.userAgent)){toast('Safari: tap Share, then Add to Home Screen')}else{toast('Chrome: open ⋮ menu → Cast, save and share → Install page as app') }};
+// Download the native Android APK (published as a public GitHub release asset).
+$('installApp').onclick=()=>{window.location.href='https://github.com/samyak-jain0224/routino/releases/latest/download/app-debug.apk'};
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
