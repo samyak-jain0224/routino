@@ -182,7 +182,7 @@ var init_dist = __esm({
       return cap;
     };
     initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
-    Capacitor = globalThis.Capacitor;
+    Capacitor = createCapacitor(globalThis);
     registerPlugin = Capacitor.registerPlugin;
     WebPlugin = class {
       constructor() {
