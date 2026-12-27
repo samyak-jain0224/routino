@@ -55,19 +55,8 @@ jobs:
           cat > native-google-login-entry.js <<'JS'
           export { SocialLogin } from '@capgo/capacitor-social-login';
           JS
-          npx esbuild native-google-login-entry.js --bundle --format=esm --platform=browser --target=es2020 --outfile=native-google-login.js
-          # Keep Capacitor's native Android bridge intact; the bundled core must not replace window.Capacitor.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("native-google-login.js")
-          s = p.read_text()
-          old = 'Capacitor = /* @__PURE__ */ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});'
-          new = 'Capacitor = createCapacitor(globalThis);'
-          if old not in s:
-              raise SystemExit("Could not find bundled Capacitor global initialization to patch")
-          s = s.replace(old, new, 1)
-          p.write_text(s)
-          PY
+          npx esbuild native-google-login-entry.js --bundle --format=esm --platform=browser --target=es2020 --external:@capacitor/core --outfile=native-google-login.js
+          # Keep @capacitor/core external so the plugin shares the native bridge runtime via the import map in index.html.
           cp native-google-login.js www/native-google-login.js
           npx cap add android
           npx cap sync android
