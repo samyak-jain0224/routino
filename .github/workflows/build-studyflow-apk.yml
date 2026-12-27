@@ -50,6 +50,37 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Configure permanent Android signing
+        working-directory: studyflow/android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing Android signing secrets" && exit 1)
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/studyflow-release.jks
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle")
+          s = p.read_text()
+          marker = "    buildTypes {"
+          signing = """    signingConfigs {
+              release {
+                  storeFile file("studyflow-release.jks")
+                  storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                  keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+              }
+          }
+
+          """
+          if "signingConfigs {" not in s:
+              s = s.replace(marker, signing + marker, 1)
+          s = s.replace("        debug {", "        debug {\n            signingConfig signingConfigs.release", 1)
+          p.write_text(s)
+          PY
+
       - name: Build debug APK
         working-directory: studyflow/android
         run: |
