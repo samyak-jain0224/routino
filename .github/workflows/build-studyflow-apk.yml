@@ -37,7 +37,7 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses || true
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install Capacitor and generate Android project
         working-directory: studyflow
@@ -49,6 +49,27 @@ jobs:
           npm install --save-dev @capacitor/cli@7
           npx cap add android
           npx cap sync android
+
+      - name: Align Android build tools for Google Sign-In
+        working-directory: studyflow/android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path(".")
+          build = root / "build.gradle"
+          s = build.read_text()
+          s = s.replace("8.7.2", "8.9.1")
+          build.write_text(s)
+          variables = root / "variables.gradle"
+          if variables.exists():
+              s = variables.read_text()
+              s = s.replace("compileSdkVersion = 35", "compileSdkVersion = 36")
+              s = s.replace("compileSdkVersion = 35,", "compileSdkVersion = 36,")
+              variables.write_text(s)
+          app = root / "app/build.gradle"
+          s = app.read_text().replace("compileSdk 35", "compileSdk 36").replace("compileSdkVersion 35", "compileSdkVersion 36")
+          app.write_text(s)
+          PY
 
       - name: Configure native Google Sign-In activity
         working-directory: studyflow/android
