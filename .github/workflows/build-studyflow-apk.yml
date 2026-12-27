@@ -6,6 +6,11 @@ on:
     paths:
       - "studyflow/capacitor.config.json"
       - "studyflow/index.html"
+      - "studyflow/manifest.json"
+      - "studyflow/sw.js"
+      - "studyflow/icon.svg"
+      - "studyflow/icon-192.png"
+      - "studyflow/icon-512.png"
       - ".github/workflows/build-studyflow-apk.yml"
 
 jobs:
@@ -43,10 +48,14 @@ jobs:
         working-directory: studyflow
         run: |
           mkdir -p www
-          printf '<!doctype html><title>StudyFlow</title>' > www/index.html
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7 @capgo/capacitor-social-login@7
-          npm install --save-dev @capacitor/cli@7
+          npm install --save-dev @capacitor/cli@7 esbuild
+          cp index.html manifest.json sw.js icon.svg icon-192.png icon-512.png www/
+          cat > native-google-login-entry.js <<'JS'
+          export { SocialLogin } from '@capgo/capacitor-social-login';
+          JS
+          npx esbuild native-google-login-entry.js --bundle --format=esm --platform=browser --target=es2020 --outfile=www/native-google-login.js
           npx cap add android
           npx cap sync android
 
